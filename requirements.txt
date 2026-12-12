@@ -1,0 +1,14 @@
+sentence-transformers
+torch
+spacy
+pdfplumber
+scikit-learn
+numpy
+groq
+requests
+httpx
+pyyaml
+python-dotenv
+fastapi
+uvicorn
+python-multipart

@@ -1,0 +1,76 @@
+# Interview Engine Dependencies
+# These are separate from the main screening engine to keep builds modular.
+#
+# Python 3.13 install (two steps — facenet-pytorch's stale Pillow cap blocks a
+# single-shot resolve; see the Computer Vision section below):
+#   pip install -r requirements-interview.txt
+#   pip install --no-deps facenet-pytorch==2.6.0
+
+# ── Core ──
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+
+# ── Database ──
+sqlalchemy[asyncio]
+asyncpg
+
+# ── AI / ML ──
+# 2.19.0 has no cp313 wheel; 2.20.0 is the first build for Python 3.13.
+tensorflow==2.21.0
+tf-keras==2.21.0
+# 2.2.x has no cp313 wheel; 2.5.0 is the first build for Python 3.13.
+torch==2.12.0
+torchvision==0.27.0
+torchaudio==2.11.0
+transformers==4.48.3
+openai-whisper==20250625
+faster-whisper==1.1.0
+hf_xet  # faster Hugging Face Hub downloads (silences the Xet fallback warning)
+
+# ── Computer Vision ──
+deepface==0.0.93
+# 0.10.30+ ships a Tasks-only wheel on Windows with no legacy `mp.solutions`
+# API. Gaze detection uses the Tasks FaceLandmarker instead (cheating_detection.py).
+# Do NOT pin <0.10.30: those wheels require protobuf<5, which conflicts with
+# grpcio-status/google-generativeai (need protobuf>=5.26.1).
+mediapipe==0.10.33
+opencv-python==4.11.0.86
+opencv-contrib-python==4.11.0.86
+# Pillow's first cp313 wheel is 11.0.0. facenet-pytorch 2.6.0 (latest) caps
+# Pillow<10.3.0 — unsatisfiable as a wheel on Python 3.13 — but it runs fine
+# against modern Pillow, so install facenet with --no-deps (see header) and pin
+# Pillow here instead.
+Pillow>=11.0.0
+# facenet-pytorch==2.6.0  -> install with --no-deps; see header.
+
+# ── Audio / Video ──
+imageio-ffmpeg
+librosa==0.11.0
+moviepy==1.0.3
+av==17.0.0
+
+# ── NLP ──
+# google-generativeai 0.8.4 (last release) pins protobuf<6 via
+# google-ai-generativelanguage, which is irreconcilable with tensorflow 2.21.0
+# (protobuf>=6.31.1). Gemini is an optional LLM provider — the active provider is
+# Groq (LLM_PROVIDER=groq) and Gemini.py imports the SDK lazily — so it stays out
+# of the resolved set. To use Gemini, migrate to the newer `google-genai` SDK or
+# install it in an isolated environment.
+# google-generativeai==0.8.4
+nltk
+g2p-en
+tweet-preprocessor==0.6.0
+
+# ── Utilities ──
+numpy
+scikit-learn
+joblib
+fvcore==0.1.5.post20221221
+protobuf
+httpx
+groq
+
+# ── Object storage (interview videos → MinIO / S3) ──
+minio
